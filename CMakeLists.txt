@@ -34,6 +34,11 @@ elseif (ANDROID)
 			oxygine/tween oxygine/pugixml oxygine/json oxygine/res
 			oxygine/text_utils oxygine/dev_tools oxygine/utils
 			oxygine/winnie_alloc oxygine/minizip oxygine)
+elseif (IOS)
+	# iOS compiles the folder set above and none of core/curl: its HTTP task is
+	# core/ios/HttpRequestCocoaTask.mm, named below. PLATFORM=ios is what points
+	# THIRD_PARTY at third_party/ios, where the image headers and archives are.
+	set(PLATFORM ios)
 else()
 	set(FOLDERS ${FOLDERS} oxygine/core/curl)
 	if (${CMAKE_SYSTEM_NAME} MATCHES "Linux") 	
@@ -73,6 +78,16 @@ if (ANDROID)
 		${OXYGINE_SRC}/core/gl/VideoDriverGLES20.cpp)
 endif()
 
+if (IOS)
+	# The Objective-C++ glue the folder globs do not reach. ios.mm is the SDL
+	# platform integration; HttpRequestCocoaTask.mm is the platform's HTTP task
+	# and supplies HttpRequestTask::init()/release(), which is why OX_HAVE_HTTP
+	# is set for iOS below.
+	set(SOURCES ${SOURCES}
+		${OXYGINE_SRC}/core/ios/ios.mm
+		${OXYGINE_SRC}/core/ios/HttpRequestCocoaTask.mm)
+endif()
+
 add_library(oxygine-framework STATIC ${SOURCES})
 
 if (ANDROID)
@@ -101,6 +116,24 @@ if (ANDROID)
 	target_link_libraries(oxygine-framework PUBLIC GLESv2 log)
 endif()
 
+if (IOS)
+	# The prebuilt image archives that ship beside the third_party/ios header
+	# trees. The Xcode project links them by file name; here they are imported
+	# targets so the OX_HAVE_LIBPNG/LIBJPEG blocks below can keep naming `png`
+	# and `jpeg` the way the other platforms do.
+	set(OXYGINE_IOS_LIBS ${THIRD_PARTY}/libraries)
+	foreach(LIB png jpeg)
+		if (NOT EXISTS ${OXYGINE_IOS_LIBS}/lib${LIB}.a)
+			message(FATAL_ERROR
+				"Missing prebuilt lib${LIB} for iOS: ${OXYGINE_IOS_LIBS}/lib${LIB}.a")
+		endif()
+	endforeach()
+	add_library(png STATIC IMPORTED)
+	set_target_properties(png PROPERTIES IMPORTED_LOCATION ${OXYGINE_IOS_LIBS}/libpng.a)
+	add_library(jpeg STATIC IMPORTED)
+	set_target_properties(jpeg PROPERTIES IMPORTED_LOCATION ${OXYGINE_IOS_LIBS}/libjpeg.a)
+endif()
+
 target_link_libraries(oxygine-framework PUBLIC glm)
 
 target_include_directories(oxygine-framework PRIVATE ${OXYGINE_SRC})
@@ -110,6 +143,10 @@ if (EMSCRIPTEN)
 	# branch deliberately adds no in-tree SDL include directory.
 elseif (WIN32)	
 	#hardcoded path to SDL2 on windows
+	target_include_directories(oxygine-framework PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../SDL/include)
+elseif (IOS)
+	# iOS builds against the in-tree SDL submodule, the same tree the Xcode
+	# project's $(SDL)/include points at.
 	target_include_directories(oxygine-framework PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../SDL/include)
 elseif (ANDROID)
 	# Android builds against the in-tree SDL submodule, so this does not
@@ -161,7 +198,21 @@ elseif (${CMAKE_SYSTEM_NAME} MATCHES "Linux")
 		target_link_libraries(oxygine-framework PUBLIC ${CURL_LIBRARIES})
 	endif()
 	target_link_libraries(oxygine-framework PUBLIC ${OPENGL_LIBRARIES})
-elseif(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+elseif (IOS)
+	# What the oxygine_ios target sets: OX_HAVE_LIBPNG and OX_HAVE_LIBJPEG in
+	# GCC_PREPROCESSOR_DEFINITIONS, and -DFORCE_HPC with -DNDEBUG in
+	# OTHER_CFLAGS. NDEBUG is already unconditional above; -DFORCE_HPC is the
+	# OX_FORCE_HPC option, which the project turns on for every target, so the
+	# option is forced here to keep a standalone configure of this directory
+	# matching the project.
+	set(OX_HAVE_LIBJPEG 1)
+	set(OX_HAVE_LIBPNG 1)
+	set(OX_FORCE_HPC ON)
+	# OX_HAVE_HTTP is set because the Xcode project simply never defines
+	# OX_NO_HTTP: HttpRequestCocoaTask.mm owns HttpRequestTask::init()/release()
+	# and the null bodies in HttpRequestTask.cpp, compiled under OX_NO_HTTP,
+	# would collide with them.
+	set(OX_HAVE_HTTP 1)
 elseif(MSVC)
 	set(OX_HAVE_LIBJPEG 1)
 	set(OX_HAVE_LIBPNG 1)
@@ -224,6 +275,10 @@ if (MINGW)
 elseif (ANDROID)
 	# third_party/android has no pthreads directory, so only zlib is added.
 	target_include_directories(oxygine-framework PUBLIC ${THIRD_PARTY}/zlib)
+elseif (IOS)
+	# third_party/ios carries only the image header trees and their archives;
+	# pthreads and zlib come from the SDK, as they do in the Xcode project,
+	# which lists neither under HEADER_SEARCH_PATHS.
 else()
 	target_include_directories(oxygine-framework PUBLIC ${THIRD_PARTY}/pthreads/include/ ${THIRD_PARTY}/zlib)
 endif()		
@@ -310,10 +365,20 @@ endif(NOT EMSCRIPTEN)
 
 
 if (NOT MSVC)
-	# A usage requirement, so consumers inherit the same dialect; extensions off
-	# keeps the emitted flag -std=c++11 rather than -std=gnu++11.
+	# A usage requirement, so consumers inherit the same dialect. iOS keeps GNU
+	# extensions on: the Xcode project compiles the same sources, the
+	# Objective-C++ glue included, at gnu++0x. Every other platform keeps them
+	# off, which emits -std=c++11.
 	target_compile_features(oxygine-framework PUBLIC cxx_std_11)
-	set_target_properties(oxygine-framework PROPERTIES CXX_EXTENSIONS OFF)
+	if (IOS)
+		set_target_properties(oxygine-framework PROPERTIES
+			CXX_STANDARD 11
+			CXX_EXTENSIONS ON
+			OBJCXX_STANDARD 11
+			OBJCXX_EXTENSIONS ON)
+	else()
+		set_target_properties(oxygine-framework PROPERTIES CXX_EXTENSIONS OFF)
+	endif()
 endif(NOT MSVC)
 
 target_compile_definitions(oxygine-framework PUBLIC ${OX_DEFINITIONS})
