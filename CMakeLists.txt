@@ -106,6 +106,13 @@ if (ANDROID)
 	set_target_properties(png PROPERTIES IMPORTED_LOCATION ${OXYGINE_ANDROID_LIBS}/libpng.a)
 	add_library(jpeg STATIC IMPORTED)
 	set_target_properties(jpeg PROPERTIES IMPORTED_LOCATION ${OXYGINE_ANDROID_LIBS}/libjpeg.a)
+	# `png` and `jpeg` are in this module's PUBLIC link interface, so the
+	# archive each name refers to has to be resolvable from a consumer outside
+	# this directory (the Android entry point, and the iOS shell link generator,
+	# which reads the target graph from the root). Imported targets are
+	# directory-scoped unless made GLOBAL.
+	set_property(TARGET png PROPERTY IMPORTED_GLOBAL TRUE)
+	set_property(TARGET jpeg PROPERTY IMPORTED_GLOBAL TRUE)
 
 	# png and jpeg belong to this module: its sources include png.h and
 	# jpeglib.h and call into both. They are named here, by the module whose own
@@ -132,6 +139,12 @@ if (IOS)
 	set_target_properties(png PROPERTIES IMPORTED_LOCATION ${OXYGINE_IOS_LIBS}/libpng.a)
 	add_library(jpeg STATIC IMPORTED)
 	set_target_properties(jpeg PROPERTIES IMPORTED_LOCATION ${OXYGINE_IOS_LIBS}/libjpeg.a)
+	# `png` and `jpeg` are in this module's PUBLIC link interface, so the
+	# archive each name refers to has to be resolvable from a consumer outside
+	# this directory (the iOS shell link generator, which reads the target graph
+	# from the root). Imported targets are directory-scoped unless made GLOBAL.
+	set_property(TARGET png PROPERTY IMPORTED_GLOBAL TRUE)
+	set_property(TARGET jpeg PROPERTY IMPORTED_GLOBAL TRUE)
 endif()
 
 target_link_libraries(oxygine-framework PUBLIC glm)
