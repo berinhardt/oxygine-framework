@@ -129,16 +129,32 @@ if (IOS)
 	# targets so the OX_HAVE_LIBPNG/LIBJPEG blocks below can keep naming `png`
 	# and `jpeg` the way the other platforms do.
 	set(OXYGINE_IOS_LIBS ${THIRD_PARTY}/libraries)
-	foreach(LIB png jpeg)
+	# libpng.a carries no platform load command and links against both SDKs.
+	# libjpeg.a carries LC_VERSION_MIN_IPHONEOS, which the simulator linker
+	# rejects ("building for 'iOS-simulator', but linking in object file ...
+	# built for 'iOS'"), so the simulator build links the IOSSIMULATOR-tagged
+	# libjpeg-simulator.a shipped beside it (ios-app-interaction#19).
+	# CMAKE_OSX_SYSROOT resolves to the SDK path (`.../iPhoneSimulator<v>.sdk`),
+	# so compare lowercased.
+	string(TOLOWER "${CMAKE_OSX_SYSROOT}" OXYGINE_OSX_SYSROOT_LOWER)
+	set(OXYGINE_IOS_JPEG ${OXYGINE_IOS_LIBS}/libjpeg.a)
+	if (OXYGINE_OSX_SYSROOT_LOWER MATCHES "simulator")
+		set(OXYGINE_IOS_JPEG ${OXYGINE_IOS_LIBS}/libjpeg-simulator.a)
+	endif()
+	foreach(LIB png)
 		if (NOT EXISTS ${OXYGINE_IOS_LIBS}/lib${LIB}.a)
 			message(FATAL_ERROR
 				"Missing prebuilt lib${LIB} for iOS: ${OXYGINE_IOS_LIBS}/lib${LIB}.a")
 		endif()
 	endforeach()
+	if (NOT EXISTS ${OXYGINE_IOS_JPEG})
+		message(FATAL_ERROR
+			"Missing prebuilt libjpeg for iOS: ${OXYGINE_IOS_JPEG}")
+	endif()
 	add_library(png STATIC IMPORTED)
 	set_target_properties(png PROPERTIES IMPORTED_LOCATION ${OXYGINE_IOS_LIBS}/libpng.a)
 	add_library(jpeg STATIC IMPORTED)
-	set_target_properties(jpeg PROPERTIES IMPORTED_LOCATION ${OXYGINE_IOS_LIBS}/libjpeg.a)
+	set_target_properties(jpeg PROPERTIES IMPORTED_LOCATION ${OXYGINE_IOS_JPEG})
 	# `png` and `jpeg` are in this module's PUBLIC link interface, so the
 	# archive each name refers to has to be resolvable from a consumer outside
 	# this directory (the iOS shell link generator, which reads the target graph
