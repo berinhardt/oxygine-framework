@@ -393,22 +393,9 @@ if (NOT EMSCRIPTEN)
 endif(NOT EMSCRIPTEN)
 
 
-if (NOT MSVC)
-	# A usage requirement, so consumers inherit the same dialect. iOS keeps GNU
-	# extensions on: the Xcode project compiles the same sources, the
-	# Objective-C++ glue included, at gnu++0x. Every other platform keeps them
-	# off, which emits -std=c++11.
-	target_compile_features(oxygine-framework PUBLIC cxx_std_11)
-	if (IOS)
-		set_target_properties(oxygine-framework PROPERTIES
-			CXX_STANDARD 11
-			CXX_EXTENSIONS ON
-			OBJCXX_STANDARD 11
-			OBJCXX_EXTENSIONS ON)
-	else()
-		set_target_properties(oxygine-framework PROPERTIES CXX_EXTENSIONS OFF)
-	endif()
-endif(NOT MSVC)
+# The dialect is the product's, declared once at the root of the consuming
+# CMake tree (cxx-standard#02). This fork sets no standard or extension
+# policy of its own.
 
 target_compile_definitions(oxygine-framework PUBLIC ${OX_DEFINITIONS})
 
