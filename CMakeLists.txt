@@ -54,12 +54,288 @@ endif()
 
 set(THIRD_PARTY ${OXYGINE_ROOT}/third_party/${PLATFORM})
 
+# Explicit source lists, one per folder, in place of the glob this fork
+# inherited. A file added under one of these folders has to be added here too,
+# otherwise it is silently left out of the build; a listed path that does not
+# exist fails the configure. Each list keeps the files the old pattern reached,
+# including the headers it matched, so the target's inputs are unchanged.
+set(OXYGINE_FOLDER_oxygine
+	${OXYGINE_ROOT}/src/oxygine/AnimationFrame.cpp
+	${OXYGINE_ROOT}/src/oxygine/AnimationFrame.h
+	${OXYGINE_ROOT}/src/oxygine/AsyncTask.cpp
+	${OXYGINE_ROOT}/src/oxygine/AsyncTask.h
+	${OXYGINE_ROOT}/src/oxygine/Clock.cpp
+	${OXYGINE_ROOT}/src/oxygine/Clock.h
+	${OXYGINE_ROOT}/src/oxygine/Draggable.cpp
+	${OXYGINE_ROOT}/src/oxygine/Draggable.h
+	${OXYGINE_ROOT}/src/oxygine/Event.h
+	${OXYGINE_ROOT}/src/oxygine/EventDispatcher.cpp
+	${OXYGINE_ROOT}/src/oxygine/EventDispatcher.h
+	${OXYGINE_ROOT}/src/oxygine/Font.cpp
+	${OXYGINE_ROOT}/src/oxygine/Font.h
+	${OXYGINE_ROOT}/src/oxygine/HttpRequestTask.cpp
+	${OXYGINE_ROOT}/src/oxygine/HttpRequestTask.h
+	${OXYGINE_ROOT}/src/oxygine/Image.cpp
+	${OXYGINE_ROOT}/src/oxygine/Image.h
+	${OXYGINE_ROOT}/src/oxygine/Input.cpp
+	${OXYGINE_ROOT}/src/oxygine/Input.h
+	${OXYGINE_ROOT}/src/oxygine/InputText.cpp
+	${OXYGINE_ROOT}/src/oxygine/InputText.h
+	${OXYGINE_ROOT}/src/oxygine/KeyEvent.h
+	${OXYGINE_ROOT}/src/oxygine/MaskedRenderer.cpp
+	${OXYGINE_ROOT}/src/oxygine/MaskedRenderer.h
+	${OXYGINE_ROOT}/src/oxygine/Material.cpp
+	${OXYGINE_ROOT}/src/oxygine/Material.h
+	${OXYGINE_ROOT}/src/oxygine/MaterialCache.cpp
+	${OXYGINE_ROOT}/src/oxygine/MaterialCache.h
+	${OXYGINE_ROOT}/src/oxygine/PointerState.cpp
+	${OXYGINE_ROOT}/src/oxygine/PointerState.h
+	${OXYGINE_ROOT}/src/oxygine/PostProcess.cpp
+	${OXYGINE_ROOT}/src/oxygine/PostProcess.h
+	${OXYGINE_ROOT}/src/oxygine/Property.h
+	${OXYGINE_ROOT}/src/oxygine/RenderDelegate.cpp
+	${OXYGINE_ROOT}/src/oxygine/RenderDelegate.h
+	${OXYGINE_ROOT}/src/oxygine/RenderState.h
+	${OXYGINE_ROOT}/src/oxygine/STDRenderDelegate.cpp
+	${OXYGINE_ROOT}/src/oxygine/STDRenderDelegate.h
+	${OXYGINE_ROOT}/src/oxygine/STDRenderer.cpp
+	${OXYGINE_ROOT}/src/oxygine/STDRenderer.h
+	${OXYGINE_ROOT}/src/oxygine/Serializable.cpp
+	${OXYGINE_ROOT}/src/oxygine/Serializable.h
+	${OXYGINE_ROOT}/src/oxygine/Serialize.cpp
+	${OXYGINE_ROOT}/src/oxygine/Serialize.h
+	${OXYGINE_ROOT}/src/oxygine/TextStyle.h
+	${OXYGINE_ROOT}/src/oxygine/ThreadLoader.cpp
+	${OXYGINE_ROOT}/src/oxygine/ThreadLoader.h
+	${OXYGINE_ROOT}/src/oxygine/TouchEvent.h
+	${OXYGINE_ROOT}/src/oxygine/UpdateState.h
+	${OXYGINE_ROOT}/src/oxygine/VisualStyle.cpp
+	${OXYGINE_ROOT}/src/oxygine/VisualStyle.h
+	${OXYGINE_ROOT}/src/oxygine/glm-config.h
+	${OXYGINE_ROOT}/src/oxygine/initActor.h
+	${OXYGINE_ROOT}/src/oxygine/key.cpp
+	${OXYGINE_ROOT}/src/oxygine/key.h
+	${OXYGINE_ROOT}/src/oxygine/oxygine-forwards.h
+	${OXYGINE_ROOT}/src/oxygine/oxygine-include.h
+)
+set(OXYGINE_FOLDER_oxygine_closure
+	${OXYGINE_ROOT}/src/oxygine/closure/closure.h
+	${OXYGINE_ROOT}/src/oxygine/closure/closure_impl.h
+)
+set(OXYGINE_FOLDER_oxygine_minizip
+	${OXYGINE_ROOT}/src/oxygine/minizip/ioapi.c
+	${OXYGINE_ROOT}/src/oxygine/minizip/ioapi.h
+	${OXYGINE_ROOT}/src/oxygine/minizip/ioapi_mem.c
+	${OXYGINE_ROOT}/src/oxygine/minizip/ioapi_mem.h
+	${OXYGINE_ROOT}/src/oxygine/minizip/unzip.c
+	${OXYGINE_ROOT}/src/oxygine/minizip/unzip.h
+)
+set(OXYGINE_FOLDER_oxygine_core
+	${OXYGINE_ROOT}/src/oxygine/core/FileSystem.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/FileSystem.h
+	${OXYGINE_ROOT}/src/oxygine/core/ImageData.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/ImageData.h
+	${OXYGINE_ROOT}/src/oxygine/core/ImageDataOperations.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/ImageDataOperations.h
+	${OXYGINE_ROOT}/src/oxygine/core/Mutex.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/Mutex.h
+	${OXYGINE_ROOT}/src/oxygine/core/NativeTexture.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/NativeTexture.h
+	${OXYGINE_ROOT}/src/oxygine/core/Object.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/Object.h
+	${OXYGINE_ROOT}/src/oxygine/core/Renderer.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/Renderer.h
+	${OXYGINE_ROOT}/src/oxygine/core/Restorable.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/Restorable.h
+	${OXYGINE_ROOT}/src/oxygine/core/STDFileSystem.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/STDFileSystem.h
+	${OXYGINE_ROOT}/src/oxygine/core/ShaderProgram.h
+	${OXYGINE_ROOT}/src/oxygine/core/Texture.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/Texture.h
+	${OXYGINE_ROOT}/src/oxygine/core/ThreadDispatcher.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/ThreadDispatcher.h
+	${OXYGINE_ROOT}/src/oxygine/core/ThreadMessages.h
+	${OXYGINE_ROOT}/src/oxygine/core/UberShaderProgram.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/UberShaderProgram.h
+	${OXYGINE_ROOT}/src/oxygine/core/VertexDeclaration.h
+	${OXYGINE_ROOT}/src/oxygine/core/VideoDriver.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/VideoDriver.h
+	${OXYGINE_ROOT}/src/oxygine/core/ZipFileSystem.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/ZipFileSystem.h
+	${OXYGINE_ROOT}/src/oxygine/core/Zips.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/Zips.h
+	${OXYGINE_ROOT}/src/oxygine/core/file.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/file.h
+	${OXYGINE_ROOT}/src/oxygine/core/intrusive_ptr.h
+	${OXYGINE_ROOT}/src/oxygine/core/log.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/log.h
+	${OXYGINE_ROOT}/src/oxygine/core/ox_debug.h
+	${OXYGINE_ROOT}/src/oxygine/core/oxygine.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/oxygine.h
+	${OXYGINE_ROOT}/src/oxygine/core/pixel.h
+	${OXYGINE_ROOT}/src/oxygine/core/ref_counter.h
+	${OXYGINE_ROOT}/src/oxygine/core/system_data.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/system_data.h
+	${OXYGINE_ROOT}/src/oxygine/core/vertex.h
+)
+set(OXYGINE_FOLDER_oxygine_core_gl
+	${OXYGINE_ROOT}/src/oxygine/core/gl/NativeTextureGLES.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/gl/NativeTextureGLES.h
+	${OXYGINE_ROOT}/src/oxygine/core/gl/ShaderProgramGL.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/gl/ShaderProgramGL.h
+	${OXYGINE_ROOT}/src/oxygine/core/gl/VertexDeclarationGL.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/gl/VertexDeclarationGL.h
+	${OXYGINE_ROOT}/src/oxygine/core/gl/VideoDriverGL.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/gl/VideoDriverGL.h
+	${OXYGINE_ROOT}/src/oxygine/core/gl/VideoDriverGLES20.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/gl/VideoDriverGLES20.h
+	${OXYGINE_ROOT}/src/oxygine/core/gl/oxgl.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/gl/oxgl.h
+)
+set(OXYGINE_FOLDER_oxygine_core_curl
+	${OXYGINE_ROOT}/src/oxygine/core/curl/HttpRequestCurlTask.cpp
+	${OXYGINE_ROOT}/src/oxygine/core/curl/HttpRequestCurlTask.h
+)
+set(OXYGINE_FOLDER_oxygine_dev_tools
+	${OXYGINE_ROOT}/src/oxygine/dev_tools/DeveloperMenu.cpp
+	${OXYGINE_ROOT}/src/oxygine/dev_tools/DeveloperMenu.h
+	${OXYGINE_ROOT}/src/oxygine/dev_tools/TexturesInspector.cpp
+	${OXYGINE_ROOT}/src/oxygine/dev_tools/TexturesInspector.h
+	${OXYGINE_ROOT}/src/oxygine/dev_tools/TreeInspector.cpp
+	${OXYGINE_ROOT}/src/oxygine/dev_tools/TreeInspector.h
+	${OXYGINE_ROOT}/src/oxygine/dev_tools/TreeInspectorLine.cpp
+	${OXYGINE_ROOT}/src/oxygine/dev_tools/TreeInspectorLine.h
+	${OXYGINE_ROOT}/src/oxygine/dev_tools/TreeInspectorPage.cpp
+	${OXYGINE_ROOT}/src/oxygine/dev_tools/TreeInspectorPage.h
+	${OXYGINE_ROOT}/src/oxygine/dev_tools/TreeInspectorPreview.cpp
+	${OXYGINE_ROOT}/src/oxygine/dev_tools/TreeInspectorPreview.h
+)
+set(OXYGINE_FOLDER_oxygine_math
+	${OXYGINE_ROOT}/src/oxygine/math/AffineTransform.cpp
+	${OXYGINE_ROOT}/src/oxygine/math/AffineTransform.h
+	${OXYGINE_ROOT}/src/oxygine/math/Color.cpp
+	${OXYGINE_ROOT}/src/oxygine/math/Color.h
+	${OXYGINE_ROOT}/src/oxygine/math/Matrix.h
+	${OXYGINE_ROOT}/src/oxygine/math/OBBox.h
+	${OXYGINE_ROOT}/src/oxygine/math/Rect.h
+	${OXYGINE_ROOT}/src/oxygine/math/ScalarMath.h
+	${OXYGINE_ROOT}/src/oxygine/math/Vector2.h
+	${OXYGINE_ROOT}/src/oxygine/math/Vector3.h
+	${OXYGINE_ROOT}/src/oxygine/math/Vector4.h
+)
+set(OXYGINE_FOLDER_oxygine_actor
+	${OXYGINE_ROOT}/src/oxygine/actor/Actor.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/Actor.h
+	${OXYGINE_ROOT}/src/oxygine/actor/Box9Sprite.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/Box9Sprite.h
+	${OXYGINE_ROOT}/src/oxygine/actor/Button.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/Button.h
+	${OXYGINE_ROOT}/src/oxygine/actor/ClipRectActor.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/ClipRectActor.h
+	${OXYGINE_ROOT}/src/oxygine/actor/ColorRectSprite.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/ColorRectSprite.h
+	${OXYGINE_ROOT}/src/oxygine/actor/DebugActor.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/DebugActor.h
+	${OXYGINE_ROOT}/src/oxygine/actor/MaskedSprite.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/MaskedSprite.h
+	${OXYGINE_ROOT}/src/oxygine/actor/Polygon.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/Polygon.h
+	${OXYGINE_ROOT}/src/oxygine/actor/ProgressBar.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/ProgressBar.h
+	${OXYGINE_ROOT}/src/oxygine/actor/SlidingActor.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/SlidingActor.h
+	${OXYGINE_ROOT}/src/oxygine/actor/Sprite.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/Sprite.h
+	${OXYGINE_ROOT}/src/oxygine/actor/Stage.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/Stage.h
+	${OXYGINE_ROOT}/src/oxygine/actor/TextField.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/TextField.h
+	${OXYGINE_ROOT}/src/oxygine/actor/WebImage.cpp
+	${OXYGINE_ROOT}/src/oxygine/actor/WebImage.h
+)
+set(OXYGINE_FOLDER_oxygine_tween
+	${OXYGINE_ROOT}/src/oxygine/tween/Tween.cpp
+	${OXYGINE_ROOT}/src/oxygine/tween/Tween.h
+	${OXYGINE_ROOT}/src/oxygine/tween/TweenAlphaFade.cpp
+	${OXYGINE_ROOT}/src/oxygine/tween/TweenAlphaFade.h
+	${OXYGINE_ROOT}/src/oxygine/tween/TweenAnim.cpp
+	${OXYGINE_ROOT}/src/oxygine/tween/TweenAnim.h
+	${OXYGINE_ROOT}/src/oxygine/tween/TweenGlow.cpp
+	${OXYGINE_ROOT}/src/oxygine/tween/TweenGlow.h
+	${OXYGINE_ROOT}/src/oxygine/tween/TweenOutline.cpp
+	${OXYGINE_ROOT}/src/oxygine/tween/TweenOutline.h
+	${OXYGINE_ROOT}/src/oxygine/tween/TweenQueue.cpp
+	${OXYGINE_ROOT}/src/oxygine/tween/TweenQueue.h
+)
+set(OXYGINE_FOLDER_oxygine_pugixml
+	${OXYGINE_ROOT}/src/oxygine/pugixml/pugixml.cpp
+)
+set(OXYGINE_FOLDER_oxygine_json
+	${OXYGINE_ROOT}/src/oxygine/json/json-forwards.h
+	${OXYGINE_ROOT}/src/oxygine/json/json.h
+	${OXYGINE_ROOT}/src/oxygine/json/jsoncpp.cpp
+)
+set(OXYGINE_FOLDER_oxygine_res
+	${OXYGINE_ROOT}/src/oxygine/res/CreateResourceContext.cpp
+	${OXYGINE_ROOT}/src/oxygine/res/CreateResourceContext.h
+	${OXYGINE_ROOT}/src/oxygine/res/ResAnim.cpp
+	${OXYGINE_ROOT}/src/oxygine/res/ResAnim.h
+	${OXYGINE_ROOT}/src/oxygine/res/ResAtlas.cpp
+	${OXYGINE_ROOT}/src/oxygine/res/ResAtlas.h
+	${OXYGINE_ROOT}/src/oxygine/res/ResAtlasGeneric.cpp
+	${OXYGINE_ROOT}/src/oxygine/res/ResAtlasGeneric.h
+	${OXYGINE_ROOT}/src/oxygine/res/ResAtlasPrebuilt.cpp
+	${OXYGINE_ROOT}/src/oxygine/res/ResAtlasPrebuilt.h
+	${OXYGINE_ROOT}/src/oxygine/res/ResBuffer.cpp
+	${OXYGINE_ROOT}/src/oxygine/res/ResBuffer.h
+	${OXYGINE_ROOT}/src/oxygine/res/ResFont.cpp
+	${OXYGINE_ROOT}/src/oxygine/res/ResFont.h
+	${OXYGINE_ROOT}/src/oxygine/res/ResFontBM.cpp
+	${OXYGINE_ROOT}/src/oxygine/res/ResFontBM.h
+	${OXYGINE_ROOT}/src/oxygine/res/ResStarlingAtlas.cpp
+	${OXYGINE_ROOT}/src/oxygine/res/ResStarlingAtlas.h
+	${OXYGINE_ROOT}/src/oxygine/res/Resource.cpp
+	${OXYGINE_ROOT}/src/oxygine/res/Resource.h
+	${OXYGINE_ROOT}/src/oxygine/res/Resources.cpp
+	${OXYGINE_ROOT}/src/oxygine/res/Resources.h
+	${OXYGINE_ROOT}/src/oxygine/res/SingleResAnim.cpp
+	${OXYGINE_ROOT}/src/oxygine/res/SingleResAnim.h
+)
+set(OXYGINE_FOLDER_oxygine_text_utils
+	${OXYGINE_ROOT}/src/oxygine/text_utils/Aligner.cpp
+	${OXYGINE_ROOT}/src/oxygine/text_utils/Aligner.h
+	${OXYGINE_ROOT}/src/oxygine/text_utils/Node.cpp
+	${OXYGINE_ROOT}/src/oxygine/text_utils/Node.h
+	${OXYGINE_ROOT}/src/oxygine/text_utils/TextBuilder.cpp
+	${OXYGINE_ROOT}/src/oxygine/text_utils/TextBuilder.h
+)
+set(OXYGINE_FOLDER_oxygine_utils
+	${OXYGINE_ROOT}/src/oxygine/utils/AtlasBuilder.cpp
+	${OXYGINE_ROOT}/src/oxygine/utils/AtlasBuilder.h
+	${OXYGINE_ROOT}/src/oxygine/utils/ImageUtils.cpp
+	${OXYGINE_ROOT}/src/oxygine/utils/ImageUtils.h
+	${OXYGINE_ROOT}/src/oxygine/utils/cdecode.c
+	${OXYGINE_ROOT}/src/oxygine/utils/cdecode.h
+	${OXYGINE_ROOT}/src/oxygine/utils/intrusive_list.h
+	${OXYGINE_ROOT}/src/oxygine/utils/stringUtils.cpp
+	${OXYGINE_ROOT}/src/oxygine/utils/stringUtils.h
+)
+set(OXYGINE_FOLDER_oxygine_winnie_alloc
+	${OXYGINE_ROOT}/src/oxygine/winnie_alloc/system_alloc.cpp
+	${OXYGINE_ROOT}/src/oxygine/winnie_alloc/system_alloc.h
+	${OXYGINE_ROOT}/src/oxygine/winnie_alloc/winnie_alloc.cpp
+	${OXYGINE_ROOT}/src/oxygine/winnie_alloc/winnie_alloc.h
+	${OXYGINE_ROOT}/src/oxygine/winnie_alloc/winnie_alloc_config.h
+)
+
 foreach(ITEM ${FOLDERS})
-	file(GLOB FLS
-		${OXYGINE_ROOT}/src/${ITEM}/*.cpp
-		${OXYGINE_ROOT}/src/${ITEM}/*.c
-		${OXYGINE_ROOT}/src/${ITEM}/*.h)
-	set(SOURCES ${SOURCES} ${FLS})	
+	string(REPLACE / _ FOLDER ${ITEM})
+	if (NOT DEFINED OXYGINE_FOLDER_${FOLDER})
+		message(FATAL_ERROR
+			"No explicit source list for folder '${ITEM}' (expected OXYGINE_FOLDER_${FOLDER})")
+	endif()
+	set(FLS ${OXYGINE_FOLDER_${FOLDER}})
+	set(SOURCES ${SOURCES} ${FLS})
 	string(REPLACE / \\ SGROUP ${ITEM})
 	source_group(${SGROUP} FILES ${FLS})
 endforeach(ITEM)
@@ -203,7 +479,9 @@ if (EMSCRIPTEN)
 	set(OX_HAVE_HTTP 1)
 	set(OX_USE_SDL2 1)
 
-	file(GLOB OXYGINE_JS_LIBRARIES ${OXYGINE_SRC}/core/emscripten/*.js)
+	# The one JS library this fork ships; the examples link it through
+	# em_link_pre_js.
+	set(OXYGINE_JS_LIBRARIES ${OXYGINE_SRC}/core/emscripten/main.js)
 
 	# The emscripten port settings this library needs. A port setting on the
 	# compile line makes emcc install that port's headers into the sysroot, so
