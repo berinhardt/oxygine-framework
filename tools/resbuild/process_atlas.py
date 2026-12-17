@@ -27,7 +27,14 @@ def isImagesIdentical(im1, im2):
     if im2.size[0] == 0 or im2.size[1] == 0:
         return False    
 
-    bbox = ImageChops.difference(im1, im2).getbbox()
+    if im1.size != im2.size:
+        return False
+
+    diff = ImageChops.difference(im1, im2)
+    try:
+        bbox = diff.getbbox(alpha_only=False)
+    except TypeError:
+        bbox = diff.getbbox()
     r = bbox is None
     return r
 
